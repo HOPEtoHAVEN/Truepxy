@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Matches the app's own AMOLED-black theme (the bg color variable in the HTML)
+         so there is no white flash between the native window appearing and the page painting. -->
+    <color name="truexpy_bg">#080a0d</color>
+    <color name="truexpy_accent">#8bbaff</color>
+</resources>

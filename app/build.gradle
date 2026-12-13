@@ -1,0 +1,65 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.nd.truexpy'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "com.nd.truexpy"
+        minSdk 24
+        targetSdk 34
+        versionCode 1
+        versionName "1.0"
+    }
+
+    signingConfigs {
+        release {
+            // Dedicated key so every release build is signed the same way; this lets
+            // a newer APK install as an update over an older one instead of needing
+            // an uninstall first. Fine for sideloading your own app like this.
+            storeFile file('truexpy-release.keystore.jks')
+            storePassword 'truexpy-release-2026'
+            keyAlias 'truexpy'
+            keyPassword 'truexpy-release-2026'
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            signingConfig signingConfigs.release
+        }
+        debug {
+            applicationIdSuffix ".debug"
+        }
+    }
+
+    // No ABI-specific native code at all, so one slim universal APK is all we need.
+    splits { abi { enable false } }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    buildFeatures {
+        buildConfig false
+        viewBinding false
+    }
+
+    lint {
+        checkReleaseBuilds false
+        abortOnError false
+    }
+}
+
+dependencies {
+    // Only dependency in the whole app: gives WebView a proper https:// origin for
+    // local assets, which is required for crypto.subtle (the vault/engine code
+    // depends on it) and keeps storage/CORS behaving like a real website.
+    implementation 'androidx.webkit:webkit:1.12.1'
+}
