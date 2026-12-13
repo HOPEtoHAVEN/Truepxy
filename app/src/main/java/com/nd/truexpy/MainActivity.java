@@ -114,7 +114,37 @@ public class MainActivity extends Activity {
             }
         });
 
-        webView.loadUrl(START_URL);
+        // If Android recreated this Activity (rotation, config change, or the OS
+        // reclaiming memory in the background) while the user was mid-login, restore
+        // the existing page/navigation state instead of hard-reloading truexpy.html --
+        // a fresh load wipes the in-memory login flow (API connect, phone-number
+        // challenge, etc.) and silently dumps the user back on the first screen with
+        // no error shown, which is exactly the "auto back to API page" symptom.
+        if (savedInstanceState != null) {
+            webView.restoreState(savedInstanceState);
+        } else {
+            webView.loadUrl(START_URL);
+        }
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle outState) {
+        super.onSaveInstanceState(outState);
+        if (webView != null) {
+            webView.saveState(outState);
+        }
+    }
+
+    @Override
+    protected void onPause() {
+        if (webView != null) webView.onPause();
+        super.onPause();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (webView != null) webView.onResume();
     }
 
     @Override
