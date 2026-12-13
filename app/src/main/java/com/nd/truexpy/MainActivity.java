@@ -72,6 +72,20 @@ public class MainActivity extends Activity {
         // and this app never navigates to untrusted third-party pages anyway.
         settings.setSafeBrowsingEnabled(false);
 
+        // Android WebView's default User-Agent string appends a "; wv)" marker that
+        // flags the request as coming from an in-app WebView rather than a real
+        // browser. The MTProto engine is dynamically imported from esm.sh/jsDelivr,
+        // and some CDNs/edge security layers (Cloudflare etc.) treat that marker as
+        // suspicious and quietly serve a challenge page or block the request instead
+        // of the real JS module -- which is exactly what "Engine: not loaded" /
+        // "Failed to fetch dynamically imported module" looks like. Stripping the
+        // marker makes requests look like an ordinary Chrome-for-Android browser.
+        String defaultUa = settings.getUserAgentString();
+        if (defaultUa != null) {
+            String cleanedUa = defaultUa.replace("; wv", "").replace(" wv)", ")");
+            settings.setUserAgentString(cleanedUa);
+        }
+
         boolean debuggable = (getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0;
         WebView.setWebContentsDebuggingEnabled(debuggable);
 
